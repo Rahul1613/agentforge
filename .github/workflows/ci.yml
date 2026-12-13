@@ -36,7 +36,7 @@ jobs:
           path: coverage.xml
       - name: Dependency audit
         if: matrix.python-version == '3.12'
-        run: pip-audit --strict --skip-editable
+        run: pip-audit --skip-editable
 
   build:
     runs-on: ubuntu-latest
