@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- `degrees` and `radians` functions in `calc` (`#12`, closes `#4`).
+- Terminal demo GIF (`assets/demo.gif`) and social preview image (`assets/social-preview.png`).
+
+### Fixed
+
+- CI `pip-audit` now skips the editable local package cleanly (`--skip-editable`).
+- Link Check excludes the 404 upstream Mozilla reference URL in `CODE_OF_CONDUCT.md`.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

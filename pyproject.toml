@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentforge-lite"
-version = "0.1.0"
+version = "0.1.1"
 description = "Minimal AI agent framework with direct HTTP providers, sandboxed tools, SQLite memory, planning, and multi-agent handoffs."
 readme = "README.md"
 license = "MIT"
