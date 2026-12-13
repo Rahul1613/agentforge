@@ -1,10 +1,10 @@
 # Contributing
 
-## Setup
-
-Create a Python 3.11+ virtual environment and install the package in editable mode with dev tools:
+## Development Setup
 
 ```bash
+git clone https://github.com/Rahul1613/agentforge.git
+cd agentforge
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -21,25 +21,34 @@ mypy src
 pytest --cov=src/agentforge --cov-report=term-missing
 ```
 
-Live provider tests live under `tests/live/` and are skipped unless `AGENTFORGE_LIVE=1` is set
-along with the required API key.
+Live provider tests under `tests/live/` are skipped unless `AGENTFORGE_LIVE=1` and the required API key are set.
 
-## Style
+## Branch and Commit Conventions
 
-- Python 3.11+, type hints on all public functions and methods.
-- Short modules (under ~300 lines) with small functions and early returns.
-- No emojis in code, docs, CLI output, or commit messages.
-- Comment only the reason behind a non-obvious decision.
-- Errors derive from `AgentForgeError` with messages stating what failed and what to do.
-- Every README feature must work and have a test.
+- Branch from `main` using a short descriptive name (`feat/trace-markdown`, `fix/retry-header`).
+- Use conventional commits: `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `ci:`.
+- Keep changes focused; one logical change per pull request.
 
-## Commit Format
+## Adding a Feature
 
-Use conventional commits:
+1. Open an issue or Discussion describing the problem and expected API or CLI behavior.
+2. Add the minimal implementation following existing module boundaries (`providers/`, `tools/`, `memory/`).
+3. Add deterministic tests (use `ScriptedProvider` or `httpx.MockTransport` instead of real network calls).
+4. Update the relevant page under `docs/` and `README.md` if user-facing behavior changed.
 
-- `feat: ...`
-- `fix: ...`
-- `test: ...`
-- `docs: ...`
-- `chore: ...`
-- `ci: ...`
+## Reporting a Bug
+
+Use the Bug Report issue form and include the `agentforge` version, Python version, OS, reproduction steps, and expected versus actual output. Report security issues privately via [SECURITY.md](SECURITY.md).
+
+## PR Checklist
+
+- [ ] `ruff check src tests` passes
+- [ ] `ruff format --check src tests` passes
+- [ ] `mypy src` passes
+- [ ] `pytest --cov=src/agentforge --cov-report=term-missing` passes (>= 85% coverage)
+- [ ] Docs updated if public API, config, or CLI changed
+- [ ] No emojis, TODOs, or secret-like strings added
+
+## Response Times
+
+Maintainers aim to respond to new issues and pull requests within 3 to 5 days. Security reports follow the timeline in [SECURITY.md](SECURITY.md).
