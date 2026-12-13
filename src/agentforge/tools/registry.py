@@ -1,5 +1,6 @@
 """Registry for storing, filtering, merging, and exporting tools."""
 
+import builtins
 from collections.abc import Iterable
 
 from agentforge.errors import ToolError
@@ -40,7 +41,7 @@ class ToolRegistry:
         allowed_set = set(allowed)
         return ToolRegistry(item for name, item in self._tools.items() if name in allowed_set)
 
-    def specs(self) -> list[ToolSpec]:
+    def specs(self) -> builtins.list[ToolSpec]:
         return [item.to_spec() for item in self.list()]
 
     def __len__(self) -> int:

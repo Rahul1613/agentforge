@@ -77,9 +77,8 @@ class ConversationBuffer:
             self._messages_len_at_report = len(self._messages)
 
     def current_tokens(self) -> int:
-        if (
-            self._last_reported_tokens is not None
-            and self._messages_len_at_report <= len(self._messages)
+        if self._last_reported_tokens is not None and self._messages_len_at_report <= len(
+            self._messages
         ):
             extra = estimate_tokens(self._messages[self._messages_len_at_report :])
             return self._last_reported_tokens + extra

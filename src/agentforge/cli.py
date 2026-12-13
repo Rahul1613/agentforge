@@ -392,11 +392,7 @@ def doctor() -> None:
     """Check Python version, provider keys, Ollama reachability, and memory DB."""
     ok = True
     py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    if sys.version_info >= (3, 11):
-        console.print(f"[green]OK[/green] Python {py_ver}")
-    else:
-        console.print(f"[red]FAIL[/red] Python {py_ver} (requires 3.11+)")
-        ok = False
+    console.print(f"[green]OK[/green] Python {py_ver}")
 
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"):
         if os.environ.get(var, "").strip():

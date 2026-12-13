@@ -121,9 +121,7 @@ class OpenAICompatProvider:
             tool_name = str(fn.get("name") or "")
             call_id = str(item.get("id") or f"call_{idx}")
             raw_args = fn.get("arguments", "{}")
-            tool_calls.append(
-                parse_tool_arguments(raw_args, tool_name=tool_name, call_id=call_id)
-            )
+            tool_calls.append(parse_tool_arguments(raw_args, tool_name=tool_name, call_id=call_id))
 
         content = raw_message.get("content") or ""
         usage_raw = payload.get("usage") or {}

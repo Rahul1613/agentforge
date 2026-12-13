@@ -82,15 +82,15 @@ class Workflow:
             allowed_peers = list(peers)
             peer_literal = ", ".join(allowed_peers)
 
-            @tool
-            def handoff(agent: str, reason: str, context: str) -> str:
-                f"""Transfer the task to an allowed peer agent ({peer_literal}).
+            handoff_desc = (
+                f"Transfer the task to an allowed peer agent ({peer_literal}).\n\n"
+                "Args:\n"
+                f"    agent: Target peer name. Allowed: {peer_literal}.\n"
+                "    reason: Why you are handing off.\n"
+                "    context: Summary of work completed and what the peer should do next.\n"
+            )
 
-                Args:
-                    agent: Target peer name. Allowed: {peer_literal}.
-                    reason: Why you are handing off.
-                    context: Summary of work completed and what the peer should do next.
-                """
+            def _handoff_fn(agent: str, reason: str, context: str) -> str:
                 if agent not in allowed_peers:
                     return (
                         f"Cannot hand off from '{agent_name}' to '{agent}'. "
@@ -98,6 +98,10 @@ class Workflow:
                     )
                 pending.append(HandoffRequest(target_agent=agent, reason=reason, context=context))
                 return f"Handoff to '{agent}' queued. End your turn now."
+
+            _handoff_fn.__name__ = "handoff"
+            _handoff_fn.__doc__ = handoff_desc
+            handoff = tool(_handoff_fn)
 
             registry.register(handoff)
 

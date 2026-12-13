@@ -19,8 +19,7 @@ from agentforge.types import Message, RunResult, StopReason, ToolCall, ToolResul
 
 def _call_signature(calls: list[ToolCall]) -> str:
     items = [
-        {"name": call.name, "args": call.arguments, "raw": call.raw_arguments}
-        for call in calls
+        {"name": call.name, "args": call.arguments, "raw": call.raw_arguments} for call in calls
     ]
     return json.dumps(items, sort_keys=True, default=str)
 
@@ -334,7 +333,7 @@ class Agent:
                             name=call.name,
                             content=(
                                 "Loop detected: you requested this exact tool call repeatedly. "
-                                "Change your approach, use different arguments, or provide a final answer."
+                                "Change your approach, use different arguments, or answer now."
                             ),
                         )
                     )

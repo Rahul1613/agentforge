@@ -93,12 +93,15 @@ def assert_no_raw_secrets(data: Any, *, source: str, path: str = "") -> None:
             key_str = str(key)
             next_path = f"{path}.{key_str}" if path else key_str
             lower = key_str.lower()
-            if lower in {"api_key", "apikey", "secret", "password"} and isinstance(value, str):
-                if value.strip():
-                    raise ConfigError(
-                        f"{source}: field '{next_path}' appears to hold a raw secret. "
-                        "Use 'api_key_env' to reference an environment variable instead."
-                    )
+            if (
+                lower in {"api_key", "apikey", "secret", "password"}
+                and isinstance(value, str)
+                and value.strip()
+            ):
+                raise ConfigError(
+                    f"{source}: field '{next_path}' appears to hold a raw secret. "
+                    "Use 'api_key_env' to reference an environment variable instead."
+                )
             assert_no_raw_secrets(value, source=source, path=next_path)
     elif isinstance(data, list):
         for idx, item in enumerate(data):

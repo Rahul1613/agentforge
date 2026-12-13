@@ -77,31 +77,33 @@ def make_http_tools(
             url: Absolute http:// or https:// URL to fetch.
         """
         _check_host_allowed(url, allow_private=allow_private)
-        async with httpx.AsyncClient(
-            timeout=timeout_seconds,
-            follow_redirects=True,
-            transport=transport,
-            headers={"User-Agent": "agentforge/0.1.0"},
-        ) as client:
-            async with client.stream("GET", url) as response:
-                _check_host_allowed(str(response.url), allow_private=allow_private)
-                response.raise_for_status()
-                content_type = response.headers.get("content-type", "")
-                if not _is_text_content_type(content_type):
-                    raise ToolError(
-                        f"Refused non-text content-type '{content_type or 'unknown'}' from {url}."
-                    )
-                chunks: list[bytes] = []
-                total = 0
-                async for chunk in response.aiter_bytes():
-                    total += len(chunk)
-                    if total > max_bytes:
-                        keep = max_bytes - (total - len(chunk))
-                        if keep > 0:
-                            chunks.append(chunk[:keep])
-                        body = b"".join(chunks).decode("utf-8", errors="replace")
-                        return f"{body}\n[response truncated at {max_bytes} bytes]"
-                    chunks.append(chunk)
-                return b"".join(chunks).decode("utf-8", errors="replace")
+        async with (
+            httpx.AsyncClient(
+                timeout=timeout_seconds,
+                follow_redirects=True,
+                transport=transport,
+                headers={"User-Agent": "agentforge/0.1.0"},
+            ) as client,
+            client.stream("GET", url) as response,
+        ):
+            _check_host_allowed(str(response.url), allow_private=allow_private)
+            response.raise_for_status()
+            content_type = response.headers.get("content-type", "")
+            if not _is_text_content_type(content_type):
+                raise ToolError(
+                    f"Refused non-text content-type '{content_type or 'unknown'}' from {url}."
+                )
+            chunks: list[bytes] = []
+            total = 0
+            async for chunk in response.aiter_bytes():
+                total += len(chunk)
+                if total > max_bytes:
+                    keep = max_bytes - (total - len(chunk))
+                    if keep > 0:
+                        chunks.append(chunk[:keep])
+                    body = b"".join(chunks).decode("utf-8", errors="replace")
+                    return f"{body}\n[response truncated at {max_bytes} bytes]"
+                chunks.append(chunk)
+            return b"".join(chunks).decode("utf-8", errors="replace")
 
     return [http_get]

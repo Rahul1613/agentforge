@@ -18,6 +18,7 @@ def parse_google_docstring(doc: str | None) -> tuple[str, dict[str, str]]:
         return "", {}
     lines = inspect.cleandoc(doc).splitlines()
     summary_lines: list[str] = []
+    summary_done = False
     arg_docs: dict[str, str] = {}
     in_args = False
     current_arg: str | None = None
@@ -26,18 +27,26 @@ def parse_google_docstring(doc: str | None) -> tuple[str, dict[str, str]]:
         stripped = line.strip()
         if stripped in {"Args:", "Arguments:"}:
             in_args = True
+            summary_done = True
             current_arg = None
             continue
-        if in_args and stripped in {"Returns:", "Raises:", "Yields:", "Examples:", "Note:", "Notes:"}:
+        if in_args and stripped in {
+            "Returns:",
+            "Raises:",
+            "Yields:",
+            "Examples:",
+            "Note:",
+            "Notes:",
+        }:
             in_args = False
             current_arg = None
             continue
         if not in_args:
-            if stripped:
-                summary_lines.append(stripped)
-            elif summary_lines:
-                # Keep only the first paragraph for concise tool descriptions.
-                break
+            if not summary_done:
+                if stripped:
+                    summary_lines.append(stripped)
+                elif summary_lines:
+                    summary_done = True
             continue
 
         if not stripped:
@@ -73,7 +82,8 @@ def build_parameters_schema(fn: Callable[..., Any]) -> tuple[dict[str, Any], typ
     for param_name, param in sig.parameters.items():
         if param.kind in {inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD}:
             raise ToolError(
-                f"Tool '{fn.__name__}' uses *{param_name}, which cannot be represented as JSON Schema."
+                f"Tool '{fn.__name__}' uses *{param_name}, "
+                "which cannot be represented as JSON Schema."
             )
         annotation = hints.get(param_name, Any)
         default: Any = ... if param.default is inspect.Parameter.empty else param.default

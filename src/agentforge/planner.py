@@ -126,8 +126,7 @@ class Planner:
                         Message(
                             role="user",
                             content=(
-                                f"Plan validation failed: {last_error}. "
-                                "Return only corrected JSON."
+                                f"Plan validation failed: {last_error}. Return only corrected JSON."
                             ),
                         )
                     )
@@ -302,7 +301,9 @@ class Executor:
             )
             if replan_idx >= self.max_replans:
                 return RunResult(
-                    output=f"Planned run failed after {replan_idx + 1} attempt(s): {failure_context}",
+                    output=(
+                        f"Planned run failed after {replan_idx + 1} attempt(s): {failure_context}"
+                    ),
                     steps=total_steps,
                     usage=total_usage,
                     trace_id=run_id,

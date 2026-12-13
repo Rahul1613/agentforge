@@ -73,9 +73,7 @@ async def post_json_with_retry(
                 continue
             raise last_error from exc
         except httpx.RequestError as exc:
-            last_error = ProviderError(
-                f"{provider_name} network error calling {url}: {exc}"
-            )
+            last_error = ProviderError(f"{provider_name} network error calling {url}: {exc}")
             if attempt + 1 < attempts:
                 await asyncio.sleep(min(base_delay * (2**attempt), 30.0))
                 continue
