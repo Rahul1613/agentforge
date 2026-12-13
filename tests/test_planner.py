@@ -4,11 +4,11 @@ import asyncio
 import json
 
 import pytest
-from tests.fakes import ScriptedProvider, text_response
 
 from agentforge.agent import Agent
 from agentforge.errors import PlanError
 from agentforge.planner import Executor, Plan, Planner, PlanStep
+from tests.fakes import ScriptedProvider, text_response
 
 
 def test_plan_rejects_cycles_and_unknown_deps() -> None:

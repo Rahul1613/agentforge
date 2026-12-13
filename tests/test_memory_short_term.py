@@ -2,10 +2,9 @@
 
 import asyncio
 
-from tests.fakes import ScriptedProvider, text_response
-
 from agentforge.memory.short_term import ConversationBuffer
 from agentforge.types import Message, ToolCall
+from tests.fakes import ScriptedProvider, text_response
 
 
 def test_short_term_compaction_preserves_system_and_tool_pairs() -> None:

@@ -2,13 +2,12 @@
 
 import asyncio
 
-from tests.fakes import ScriptedProvider, text_response
-
 from agentforge.agent import Agent
 from agentforge.config import WorkflowAgentConfig, WorkflowConfig
 from agentforge.events import Event, EventBus
 from agentforge.multi import Workflow
 from agentforge.types import LLMResponse, Message, ToolCall
+from tests.fakes import ScriptedProvider, text_response
 
 
 def _make_config(max_handoffs: int = 6) -> WorkflowConfig:

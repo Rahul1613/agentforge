@@ -2,14 +2,13 @@
 
 import asyncio
 
-from tests.fakes import ScriptedProvider, text_response
-
 from agentforge.agent import Agent
 from agentforge.config import LimitsConfig
 from agentforge.events import Event, EventBus
 from agentforge.memory.long_term import MemoryStore
 from agentforge.tools import ToolRegistry, tool
 from agentforge.types import LLMResponse, Message, ToolCall, Usage
+from tests.fakes import ScriptedProvider, text_response
 
 
 def test_agent_tool_loop_and_auto_recall() -> None:
