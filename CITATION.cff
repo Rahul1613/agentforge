@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "AgentForge"
+type: software
+authors:
+  - alias: "rahul1613"
+    email: "sisoderahul643@gmail.com"
+repository-code: "https://github.com/Rahul1613/agentforge"
+url: "https://github.com/Rahul1613/agentforge"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-13"

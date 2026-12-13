@@ -7,9 +7,10 @@ name = "agentforge"
 version = "0.1.0"
 description = "Minimal AI agent framework with direct HTTP providers, sandboxed tools, SQLite memory, planning, and multi-agent handoffs."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "AgentForge Maintainers" }]
+authors = [{ name = "rahul1613", email = "sisoderahul643@gmail.com" }]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
