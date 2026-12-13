@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any, Protocol
 
 import httpx
@@ -41,7 +43,14 @@ def _retry_delay(response: httpx.Response, attempt: int, base_delay: float) -> f
         try:
             return max(0.0, min(float(retry_after), 60.0))
         except ValueError:
-            pass
+            try:
+                target = parsedate_to_datetime(retry_after)
+                if target.tzinfo is None:
+                    target = target.replace(tzinfo=UTC)
+                delta = (target - datetime.now(UTC)).total_seconds()
+                return max(0.0, min(delta, 60.0))
+            except (TypeError, ValueError):
+                pass
     delay: float = base_delay * (2**attempt)
     return min(delay, 30.0)
 

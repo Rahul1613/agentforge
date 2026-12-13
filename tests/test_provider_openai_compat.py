@@ -159,3 +159,21 @@ def test_create_provider_registry() -> None:
     assert p2.name == "anthropic"
     with pytest.raises(Exception, match="Unknown provider"):
         create_provider("unknown_vendor")
+
+
+def test_retry_after_http_date_parsing() -> None:
+    from datetime import UTC, datetime, timedelta
+    from email.utils import format_datetime
+
+    from agentforge.providers.base import _retry_delay
+
+    past = format_datetime(datetime.now(UTC) - timedelta(seconds=10), usegmt=True)
+    resp_past = httpx.Response(429, headers={"Retry-After": past})
+    assert _retry_delay(resp_past, attempt=0, base_delay=5.0) == 0.0
+
+    future = format_datetime(datetime.now(UTC) + timedelta(seconds=120), usegmt=True)
+    resp_future = httpx.Response(429, headers={"Retry-After": future})
+    assert _retry_delay(resp_future, attempt=0, base_delay=1.0) == 60.0
+
+    bad = httpx.Response(429, headers={"Retry-After": "not-a-date"})
+    assert _retry_delay(bad, attempt=1, base_delay=1.0) == 2.0
