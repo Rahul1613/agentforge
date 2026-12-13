@@ -5,7 +5,7 @@ A minimal Python AI agent framework with direct HTTP providers, sandboxed tools,
 [![CI](https://github.com/Rahul1613/agentforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Rahul1613/agentforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/Rahul1613/agentforge)](https://github.com/Rahul1613/agentforge/releases)
-[![PyPI](https://img.shields.io/pypi/v/agentforge)](https://pypi.org/project/agentforge/)
+[![PyPI](https://img.shields.io/pypi/v/agentforge-lite)](https://pypi.org/project/agentforge-lite/)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 
 <p align="center">
