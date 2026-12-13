@@ -20,3 +20,13 @@ When usage exceeds `short_term_budget`, `compact()` asks the provider to summari
 - All queries are parameterized, and user search text is tokenized and quoted to prevent FTS syntax errors.
 
 When `memory.auto_recall: true`, `Agent.run` searches `MemoryStore` with the task text before the first model call and injects matching notes as a system message.
+
+### CLI
+
+Run `agentforge memory list` to find a record's numeric ID, then delete it:
+
+```bash
+agentforge memory delete 42
+```
+
+The command uses the default database or `AGENTFORGE_MEMORY_DB`. It prints `Deleted memory #42.` on success. If the ID does not exist, it prints `Memory #42 not found.` and exits with code `1`.

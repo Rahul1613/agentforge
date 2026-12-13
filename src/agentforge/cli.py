@@ -334,6 +334,21 @@ def memory_add(
         store.close()
 
 
+@memory_app.command("delete")
+def memory_delete(
+    memory_id: int = typer.Argument(..., help="ID of the memory to delete."),
+) -> None:
+    """Delete a single long-term memory record by ID."""
+    store = MemoryStore()
+    try:
+        if not store.delete(memory_id):
+            console.print(f"Memory #{memory_id} not found.")
+            raise typer.Exit(code=1)
+        console.print(f"Deleted memory #{memory_id}.")
+    finally:
+        store.close()
+
+
 @memory_app.command("clear")
 def memory_clear(
     agent: str | None = typer.Option(None, "--agent", help="Clear only this agent's memories."),
