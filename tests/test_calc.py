@@ -1,6 +1,7 @@
 """Tests for the AST-based calc tool."""
 
 import asyncio
+import math
 
 import pytest
 
@@ -15,6 +16,8 @@ def test_safe_eval_math_and_rejection() -> None:
     assert safe_eval("10 % 3") == 1
     assert safe_eval("2 ** 5") == 32
     assert safe_eval("sqrt(16)") == 4.0
+    assert safe_eval("degrees(pi)") == 180.0
+    assert safe_eval("radians(180)") == math.pi
     assert safe_eval("-5") == -5
 
     with pytest.raises(ToolError):
