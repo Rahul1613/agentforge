@@ -114,6 +114,15 @@ print([r.text for r in store.search("sqlite bm25", agent="research", limit=3)])
 store.close()
 ```
 
+List saved memory IDs and delete a single record from the CLI:
+
+```bash
+agentforge memory list
+agentforge memory delete 42
+```
+
+See [Memory](docs/memory.md) for database configuration and command behavior.
+
 ### 3. Evaluate safe arithmetic without `eval`
 
 ```python

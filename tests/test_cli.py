@@ -6,6 +6,7 @@ import pytest
 from typer.testing import CliRunner
 
 from agentforge.cli import app
+from agentforge.memory.long_term import MemoryStore
 
 runner = CliRunner()
 
@@ -44,3 +45,46 @@ def test_cli_help_agents_tools_memory_and_trace(
 
     trace_list = runner.invoke(app, ["trace", "list"])
     assert trace_list.exit_code == 0
+
+
+def test_cli_memory_delete(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_path = tmp_path / "cli_memory.db"
+    monkeypatch.setenv("AGENTFORGE_MEMORY_DB", str(db_path))
+    store = MemoryStore(db_path)
+    try:
+        removed = store.add("Obsolete SQLite note", agent="research")
+        kept = store.add("Keep this note", agent="coder")
+    finally:
+        store.close()
+
+    result = runner.invoke(app, ["memory", "delete", str(removed.id)])
+    assert result.exit_code == 0, result.output
+    assert f"Deleted memory #{removed.id}." in result.output
+
+    store = MemoryStore(db_path)
+    try:
+        assert [record.id for record in store.list()] == [kept.id]
+        assert store.search("Obsolete") == []
+    finally:
+        store.close()
+
+
+def test_cli_memory_delete_missing_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_path = tmp_path / "cli_memory.db"
+    monkeypatch.setenv("AGENTFORGE_MEMORY_DB", str(db_path))
+    store = MemoryStore(db_path)
+    try:
+        kept = store.add("Keep this note")
+    finally:
+        store.close()
+    missing_id = kept.id + 1
+
+    result = runner.invoke(app, ["memory", "delete", str(missing_id)])
+    assert result.exit_code == 1, result.output
+    assert f"Memory #{missing_id} not found." in result.output
+
+    store = MemoryStore(db_path)
+    try:
+        assert [record.id for record in store.list()] == [kept.id]
+    finally:
+        store.close()
