@@ -1,0 +1,29 @@
+site_name: AgentForge
+site_description: Minimal Python AI agent framework with direct HTTP providers, sandboxed tools, SQLite memory, DAG planning, and multi-agent handoffs.
+site_url: https://rahul1613.github.io/agentforge/
+repo_url: https://github.com/Rahul1613/agentforge
+repo_name: Rahul1613/agentforge
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: slate
+      accent: teal
+    - scheme: slate
+      primary: slate
+      accent: teal
+  features:
+    - navigation.sections
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Providers: providers.md
+  - Tools: tools.md
+  - Memory: memory.md
+  - Multi-Agent: multi-agent.md
+  - Writing Agents: writing-agents.md
+  - FAQ: faq.md
