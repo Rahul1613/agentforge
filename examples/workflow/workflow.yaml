@@ -1,0 +1,51 @@
+name: content_pipeline
+entry: researcher
+max_handoffs: 6
+agents:
+  researcher:
+    name: researcher
+    provider:
+      name: openai_compat
+      api_key_env: OPENAI_API_KEY
+    model: gpt-4o-mini
+    system_prompt: >
+      Gather factual notes using wikipedia_search and wikipedia_summary, save
+      key findings to the scratchpad with write_scratchpad, then hand off to
+      writer with your sourced summary.
+    tools:
+      - wikipedia_search
+      - wikipedia_summary
+    peers:
+      - writer
+    limits:
+      max_steps: 8
+  writer:
+    name: writer
+    provider:
+      name: openai_compat
+      api_key_env: OPENAI_API_KEY
+    model: gpt-4o-mini
+    system_prompt: >
+      Read the scratchpad notes, draft a clear technical summary preserving
+      citations, write the draft to the scratchpad under 'draft', and hand off
+      to reviewer.
+    tools: []
+    peers:
+      - reviewer
+    limits:
+      max_steps: 6
+  reviewer:
+    name: reviewer
+    provider:
+      name: openai_compat
+      api_key_env: OPENAI_API_KEY
+    model: gpt-4o-mini
+    system_prompt: >
+      Read the draft and research notes from the scratchpad. Check accuracy and
+      clarity. If minor edits are needed, return the revised final version directly
+      without handing off. If major facts are missing, hand back to researcher.
+    tools: []
+    peers:
+      - researcher
+    limits:
+      max_steps: 6

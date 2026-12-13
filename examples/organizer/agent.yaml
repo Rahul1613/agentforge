@@ -1,0 +1,24 @@
+name: organizer
+description: Inspects a directory and proposes a move plan (dry-run by default).
+provider:
+  name: openai_compat
+  api_key_env: OPENAI_API_KEY
+model: gpt-4o-mini
+mode: direct
+workspace: ./target
+allow_write: false
+apply_changes: false
+system_prompt: >
+  You organize files inside the workspace. Inspect the directory with list_dir
+  and file_info. If move_file is not available, stay in dry-run mode: output a
+  clear table of proposed moves and state that no files were changed. Only move
+  files when move_file is explicitly enabled.
+tools:
+  - list_dir
+  - file_info
+  - move_file
+  - make_dir
+limits:
+  max_steps: 10
+  max_total_tokens: 30000
+  timeout_seconds: 90

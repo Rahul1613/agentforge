@@ -1,0 +1,27 @@
+name: coder
+description: Writes Python modules and tests inside a sandboxed workspace.
+provider:
+  name: openai_compat
+  api_key_env: OPENAI_API_KEY
+model: gpt-4o-mini
+mode: direct
+workspace: ./workspace
+allow_write: true
+allowed_commands:
+  - python -m pytest
+  - python
+system_prompt: >
+  You are a Python engineer working inside the configured workspace directory.
+  Inspect files before editing, write clean typed code with pytest tests, run
+  tests with run_command, and iterate until tests pass or you hit a limit.
+tools:
+  - list_dir
+  - read_file
+  - write_file
+  - make_dir
+  - file_info
+  - run_command
+limits:
+  max_steps: 16
+  max_total_tokens: 60000
+  timeout_seconds: 180

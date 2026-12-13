@@ -1,0 +1,22 @@
+name: research
+description: Researches topics in planned mode using Wikipedia, HTTP, and calc.
+provider:
+  name: openai_compat
+  api_key_env: OPENAI_API_KEY
+model: gpt-4o-mini
+mode: planned
+system_prompt: >
+  You are a careful researcher. Use wikipedia_search, wikipedia_summary,
+  http_get, and calc to gather verifiable facts. Cite every URL you actually
+  fetched in your final markdown brief. Do not invent citations or numbers.
+tools:
+  - wikipedia_search
+  - wikipedia_summary
+  - http_get
+  - calc
+limits:
+  max_steps: 10
+  max_total_tokens: 40000
+  timeout_seconds: 120
+max_replans: 1
+max_parallel_steps: 2
