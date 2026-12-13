@@ -87,13 +87,13 @@ class MemoryStore:
     def __init__(self, db_path: str | Path | None = None) -> None:
         resolved = Path(db_path).expanduser() if db_path is not None else default_memory_db_path()
         self.db_path = resolved
-        if str(resolved) != ":memory:":
-            resolved.parent.mkdir(parents=True, exist_ok=True)
         try:
+            if str(resolved) != ":memory:":
+                resolved.parent.mkdir(parents=True, exist_ok=True)
             self._conn = sqlite3.connect(str(resolved))
             self._conn.row_factory = sqlite3.Row
             self._migrate()
-        except sqlite3.Error as exc:
+        except (OSError, sqlite3.Error) as exc:
             raise MemoryError(f"Failed to open memory database at {resolved}: {exc}") from exc
 
     def _migrate(self) -> None:
