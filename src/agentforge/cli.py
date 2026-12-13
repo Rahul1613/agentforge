@@ -402,6 +402,18 @@ def trace_show(
     console.print(table)
 
 
+@trace_app.command("delete")
+def trace_delete(
+    run_id: str = typer.Argument(..., help="Trace run ID to delete."),
+) -> None:
+    """Delete a recorded JSONL trace file."""
+    tracer = JsonlTracer()
+    if not tracer.delete_trace(run_id):
+        console.print(f"[red]Trace '{run_id}' not found.[/red]")
+        raise typer.Exit(code=1)
+    console.print(f"Deleted trace '{run_id}'.")
+
+
 @app.command()
 def doctor() -> None:
     """Check Python version, provider keys, Ollama reachability, and memory DB."""

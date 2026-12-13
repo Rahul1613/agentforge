@@ -88,3 +88,20 @@ def test_cli_memory_delete_missing_id(tmp_path: Path, monkeypatch: pytest.Monkey
         assert [record.id for record in store.list()] == [kept.id]
     finally:
         store.close()
+
+
+def test_cli_trace_delete(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    traces_dir = tmp_path / "traces"
+    monkeypatch.setenv("AGENTFORGE_TRACES_DIR", str(traces_dir))
+    traces_dir.mkdir(parents=True)
+    trace_file = traces_dir / "run-abc.jsonl"
+    trace_file.write_text("", encoding="utf-8")
+
+    ok_res = runner.invoke(app, ["trace", "delete", "run-abc"])
+    assert ok_res.exit_code == 0, ok_res.output
+    assert "Deleted trace 'run-abc'." in ok_res.output
+    assert not trace_file.exists()
+
+    miss_res = runner.invoke(app, ["trace", "delete", "missing-run"])
+    assert miss_res.exit_code == 1
+    assert "not found" in miss_res.output
