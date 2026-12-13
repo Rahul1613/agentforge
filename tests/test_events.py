@@ -50,3 +50,7 @@ def test_event_bus_and_jsonl_tracer(tmp_path: Path) -> None:
     bus.unsubscribe(capture)
     asyncio.run(bus.emit(ev))
     assert len(seen) == 1
+
+    assert tracer.delete_trace("run-123") is True
+    assert tracer.delete_trace("run-123") is False
+    assert tracer.list_traces() == []

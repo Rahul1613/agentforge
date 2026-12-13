@@ -150,3 +150,10 @@ class JsonlTracer:
                 continue
             events.append(Event.model_validate_json(line))
         return events
+
+    def delete_trace(self, run_id: str) -> bool:
+        path = self.trace_path(run_id)
+        if not path.exists():
+            return False
+        path.unlink()
+        return True
