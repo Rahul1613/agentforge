@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+import pytest
+
+from agentforge.errors import MemoryError
 from agentforge.memory.long_term import MemoryStore
 
 
@@ -28,3 +31,18 @@ def test_long_term_memory_migration_fts_and_crud(tmp_path: Path) -> None:
     assert store.clear(agent="research") == 1
     assert store.clear() == 1
     store.close()
+
+
+def test_long_term_memory_error_paths(tmp_path: Path) -> None:
+    store = MemoryStore(":memory:")
+    try:
+        with pytest.raises(MemoryError, match="empty"):
+            store.add("   ")
+        assert store.search("...!?") == []
+    finally:
+        store.close()
+
+    dir_path = tmp_path / "not_a_db_file"
+    dir_path.mkdir()
+    with pytest.raises(MemoryError, match="Failed to open memory database"):
+        MemoryStore(dir_path)
