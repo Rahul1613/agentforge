@@ -134,6 +134,8 @@ print(safe_eval("sqrt(144) + 2 ** 5"))
 ### 4. Run a multi-agent workflow from YAML
 
 ```bash
+agentforge config validate examples/research/agent.yaml
+agentforge config validate examples/workflow/workflow.yaml --workflow
 agentforge workflow run examples/workflow/workflow.yaml "Write a factual note on SQLite FTS5"
 ```
 

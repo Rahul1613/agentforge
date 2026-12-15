@@ -153,3 +153,43 @@ def test_trace_export_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     source = tmp_path / "example.jsonl"
     assert runner.invoke(app, [*args, "--output", str(source)]).exit_code == 1
     assert source.read_text(encoding="utf-8") == event.model_dump_json()
+
+
+def test_config_validate_agent(tmp_path: Path) -> None:
+    path = tmp_path / "agent.yaml"
+    path.write_text("name: demo\nmodel: test\nsystem_prompt: hello\n", encoding="utf-8")
+
+    result = runner.invoke(app, ["config", "validate", str(path)])
+
+    assert result.exit_code == 0, result.output
+    assert "demo" in result.output
+
+
+def test_config_validate_workflow(tmp_path: Path) -> None:
+    path = tmp_path / "flow.yaml"
+    source = (
+        "name: handoff\nentry: writer\nagents:\n"
+        "  writer: {name: writer, model: test, system_prompt: hello}\n"
+    )
+    path.write_text(source, encoding="utf-8")
+    args = ["config", "validate", str(path), "--workflow"]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "handoff" in result.output
+
+    path.write_text(source.replace("entry: writer", "entry: absent"), encoding="utf-8")
+    result = runner.invoke(app, args)
+    assert result.exit_code == 2
+    assert "entry agent 'absent'" in result.output
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [("name: [", "Invalid YAML"), ("name: demo", "system_prompt")],
+)
+def test_config_validate_errors(tmp_path: Path, source: str, message: str) -> None:
+    path = tmp_path / "invalid.yaml"
+    path.write_text(source, encoding="utf-8")
+    result = runner.invoke(app, ["config", "validate", str(path)])
+    assert result.exit_code == 2
+    assert message in result.output

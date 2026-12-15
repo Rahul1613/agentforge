@@ -28,12 +28,14 @@ from agentforge.planner import Executor
 from agentforge.tools.builtin import build_builtin_registry
 
 app = typer.Typer(name="agentforge", no_args_is_help=True)
+config_app = typer.Typer(help="Validate YAML configuration without starting a run.")
 workflow_app = typer.Typer(help="Run multi-agent workflows.")
 agents_app = typer.Typer(help="Inspect example agents.")
 tools_app = typer.Typer(help="Inspect built-in tools.")
 memory_app = typer.Typer(help="Search and manage long-term memory.")
 trace_app = typer.Typer(help="Inspect recorded JSONL run traces.")
 
+app.add_typer(config_app, name="config")
 app.add_typer(workflow_app, name="workflow")
 app.add_typer(agents_app, name="agents")
 app.add_typer(tools_app, name="tools")
@@ -205,6 +207,24 @@ def chat(
             console.print(f"[red]Error:[/red] {exc}")
             continue
         console.print(result.output)
+
+
+@config_app.command("validate")
+def validate_config(
+    path: Path,
+    workflow: bool = typer.Option(False, "--workflow", help="Validate a workflow YAML file."),
+) -> None:
+    """Check configuration, including raw secrets, without invoking any providers."""
+    try:
+        if workflow:
+            flow = load_workflow_config(path)
+            typer.echo(f"Valid workflow: {flow.name} ({len(flow.agents)} agents)")
+        else:
+            agent = load_agent_config(path)
+            typer.echo(f"Valid agent: {agent.name}")
+    except ConfigError as exc:
+        typer.echo(f"Config error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
 
 
 @workflow_app.command("run")

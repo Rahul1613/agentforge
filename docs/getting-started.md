@@ -22,6 +22,13 @@ agentforge --help
 agentforge doctor
 ```
 
+## Check a YAML file offline
+
+Run `agentforge config validate examples/research/agent.yaml` for an agent or
+`agentforge config validate examples/workflow/workflow.yaml --workflow` for a workflow.
+Validation uses the same YAML and raw secret checks as a run. It exits with code 0
+on success or 2 with a configuration error. No provider credentials are needed.
+
 ## Run Your First Agent
 
 With OpenAI:
