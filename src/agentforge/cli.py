@@ -403,14 +403,25 @@ def trace_show(
 
 
 @trace_app.command("export")
-def trace_export(run_id: str = typer.Argument(..., help="Trace run ID.")) -> None:
+def trace_export(
+    run_id: str = typer.Argument(..., help="Trace run ID."),
+    output: Path | None = typer.Option(None, "--output", help="Write Markdown to this file."),
+) -> None:
     """Export a recorded trace as a Markdown table."""
+    tracer = JsonlTracer()
     try:
-        events = JsonlTracer().load_trace(run_id)
-    except FileNotFoundError as exc:
+        events = tracer.load_trace(run_id)
+        markdown = format_trace_markdown(events)
+        if output is None:
+            typer.echo(markdown, nl=False)
+        elif output.exists() and output.samefile(tracer.trace_path(run_id)):
+            typer.echo("Choose a different file from the source trace.", err=True)
+            raise typer.Exit(code=1)
+        else:
+            output.write_text(markdown, encoding="utf-8")
+    except OSError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
-    typer.echo(format_trace_markdown(events), nl=False)
 
 
 @trace_app.command("delete")

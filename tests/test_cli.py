@@ -129,3 +129,27 @@ def test_trace_export_markdown(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert "run_started" in result.output
     assert r"writer \| reviewer" in result.output
     assert "private fixture" not in result.output
+
+
+def test_trace_export_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from agentforge.events import Event
+
+    monkeypatch.setenv("AGENTFORGE_TRACES_DIR", str(tmp_path))
+    event = Event(run_id="example", agent="編集", event_type="run_finished")
+    (tmp_path / "example.jsonl").write_text(event.model_dump_json(), encoding="utf-8")
+    output = tmp_path / "table.md"
+    args = ["trace", "export", "example"]
+    result = runner.invoke(app, [*args, "--output", str(output)])
+    assert result.exit_code == 0, result.output
+    assert output.read_text(encoding="utf-8") == runner.invoke(app, args).output
+    assert "編集" in output.read_text(encoding="utf-8")
+
+    assert runner.invoke(app, [*args, "--output", str(tmp_path)]).exit_code == 1
+    missing = runner.invoke(app, ["trace", "export", "absent", "--output", str(output)])
+    assert missing.exit_code == 1
+    assert "not found" in missing.output
+    assert "編集" in output.read_text(encoding="utf-8")
+
+    source = tmp_path / "example.jsonl"
+    assert runner.invoke(app, [*args, "--output", str(source)]).exit_code == 1
+    assert source.read_text(encoding="utf-8") == event.model_dump_json()
