@@ -144,6 +144,8 @@ Inspect the recorded handoffs afterward:
 ```bash
 agentforge trace list
 agentforge trace show <trace_id>
+agentforge trace export <trace_id>
+agentforge trace export <trace_id> --output trace.md
 ```
 
 ## Comparison

@@ -49,7 +49,12 @@ Inspect the trace produced by the run:
 ```bash
 agentforge trace list
 agentforge trace show <trace_id>
+agentforge trace export <trace_id>
+agentforge trace export <trace_id> --output trace.md
 ```
+
+Export writes a Markdown table to standard output or the chosen file. Check
+the details for private text before pasting a trace into a public issue.
 
 ## Run a Multi-Agent Workflow
 
