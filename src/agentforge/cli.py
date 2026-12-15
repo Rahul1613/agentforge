@@ -20,7 +20,7 @@ from agentforge.config import (
     load_workflow_config,
 )
 from agentforge.errors import AgentForgeError, ConfigError
-from agentforge.events import EventBus, JsonlTracer
+from agentforge.events import EventBus, JsonlTracer, format_trace_markdown
 from agentforge.memory.long_term import MemoryStore, default_memory_db_path
 from agentforge.memory.short_term import ConversationBuffer
 from agentforge.multi import build_workflow_from_config
@@ -400,6 +400,17 @@ def trace_show(
         detail = json.dumps(event.payload, ensure_ascii=False)
         table.add_row(short_time, event.event_type, event.agent, detail[:140])
     console.print(table)
+
+
+@trace_app.command("export")
+def trace_export(run_id: str = typer.Argument(..., help="Trace run ID.")) -> None:
+    """Export a recorded trace as a Markdown table."""
+    try:
+        events = JsonlTracer().load_trace(run_id)
+    except FileNotFoundError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(format_trace_markdown(events), nl=False)
 
 
 @trace_app.command("delete")

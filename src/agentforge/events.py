@@ -1,5 +1,6 @@
 """In-process async event bus and JSONL tracer with secret redaction."""
 
+import html
 import json
 import os
 import re
@@ -157,3 +158,18 @@ class JsonlTracer:
             return False
         path.unlink()
         return True
+
+
+def format_trace_markdown(events: list[Event]) -> str:
+    """Render a trace as a Markdown table with one row per event."""
+
+    def cell(text: str) -> str:
+        text = html.escape(text, quote=False).replace("\\", "\\\\").replace("|", r"\|")
+        return "<br>".join(text.splitlines())
+
+    rows = ["| Timestamp | Event | Agent | Details |", "| --- | --- | --- | --- |"]
+    for event in events:
+        details = json.dumps(redact_secrets(event.payload), ensure_ascii=False)
+        fields = (event.timestamp, event.event_type, event.agent, details)
+        rows.append("| " + " | ".join(cell(field) for field in fields) + " |")
+    return "\n".join(rows) + "\n"
