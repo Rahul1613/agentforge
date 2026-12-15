@@ -1,14 +1,63 @@
 """Tests for Agent tool-use loop, limits, auto-recall, and loop detection."""
 
 import asyncio
+from pathlib import Path
 
-from agentforge.agent import Agent
-from agentforge.config import LimitsConfig
+import pytest
+
+from agentforge.agent import Agent, build_agent_from_config
+from agentforge.config import AgentConfig, LimitsConfig, MemoryConfig
 from agentforge.events import Event, EventBus
 from agentforge.memory.long_term import MemoryStore
 from agentforge.tools import ToolRegistry, tool
 from agentforge.types import LLMResponse, Message, ToolCall, Usage
 from tests.fakes import ScriptedProvider, text_response
+
+
+@pytest.mark.parametrize(
+    ("allow_write", "expected"),
+    [(False, ["read_file"]), (True, ["read_file", "write_file"])],
+)
+def test_build_agent_filters_workspace_tools(
+    tmp_path: Path, allow_write: bool, expected: list[str]
+) -> None:
+    provider = ScriptedProvider([text_response("ready")])
+    config = AgentConfig(
+        name="reader",
+        model="scripted",
+        system_prompt="Read files.",
+        workspace=str(tmp_path),
+        tools=["read_file", "write_file"],
+        allow_write=allow_write,
+    )
+
+    agent = build_agent_from_config(config, provider=provider)
+
+    assert isinstance(agent, Agent)
+    assert agent.provider is provider
+    assert [item.name for item in agent.tools.list()] == expected
+    assert agent.memory_store is None
+    assert asyncio.run(agent.run("Ready?")).output == "ready"
+
+
+def test_build_agent_opens_configured_memory(tmp_path: Path) -> None:
+    db_path = tmp_path / "notes.db"
+    config = AgentConfig(
+        name="helper",
+        model="scripted",
+        system_prompt="Remember notes.",
+        memory=MemoryConfig(long_term=True, db_path=str(db_path)),
+    )
+
+    agent = build_agent_from_config(config, provider=ScriptedProvider([]))
+
+    assert isinstance(agent.memory_store, MemoryStore)
+    try:
+        assert agent.memory_store.db_path == db_path
+        assert db_path.is_file()
+        assert agent.tools.list() == []
+    finally:
+        agent.memory_store.close()
 
 
 def test_agent_tool_loop_and_auto_recall() -> None:
