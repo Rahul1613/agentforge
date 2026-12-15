@@ -35,7 +35,7 @@ from agentforge.providers import (
 from agentforge.tools import Tool, ToolRegistry, tool
 from agentforge.types import LLMResponse, Message, RunResult, ToolCall, ToolResult, ToolSpec, Usage
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "Agent",

@@ -2,6 +2,21 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.1.2] - 2026-12-15
+
+### Added
+
+- `agentforge memory delete <id>` CLI subcommand (`#13`, closes `#8`).
+- `agentforge trace delete <run_id>` CLI subcommand and `JsonlTracer.delete_trace` (`#16`, closes `#7`).
+- `agentforge config validate <path>` CLI subcommand for agent and workflow YAML files (`#18`, closes `#5`).
+- `agentforge trace export <run_id>` Markdown table exporter (`#19`, closes `#1`).
+- RFC 7231 HTTP-date parsing for `Retry-After` headers (`#15`, closes `#3`).
+- Unit tests for `MemoryStore` error paths (`#14`, closes `#2`) and `build_agent_from_config` (`#17`, closes `#6`).
+
+### Changed
+
+- Marked trace Markdown export complete in the README roadmap (`#20`).
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
